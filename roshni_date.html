@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>For Roshni ❤️</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at top,#fff0f5,#f8d7e5 45%,#160c18);color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card{width:min(92vw,520px);padding:34px 24px;border:1px solid rgba(255,255,255,.25);border-radius:28px;background:rgba(20,10,22,.72);backdrop-filter:blur(18px);box-shadow:0 25px 80px rgba(0,0,0,.35);text-align:center;position:relative}
+.heart{font-size:48px;animation:pulse 1.5s infinite}.eyebrow{letter-spacing:3px;text-transform:uppercase;font-size:12px;opacity:.7}.title{font-size:clamp(30px,8vw,48px);margin:10px 0;font-weight:800}.sub{opacity:.8;line-height:1.6}
+.buttons{height:110px;position:relative;margin-top:22px}.btn{border:0;border-radius:999px;padding:15px 25px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 8px 25px rgba(0,0,0,.25);transition:.2s}.yes{background:#fff;color:#b32659}.no{background:#b32659;color:#fff;position:absolute;left:55%;top:10px}.yes:hover{transform:scale(1.05)}
+.hidden{display:none}.question{font-size:28px;font-weight:800;margin:14px 0 20px}.choices{display:grid;gap:10px}.choice{padding:14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:16px;cursor:pointer}.choice.selected{background:#fff;color:#b32659}.next{margin-top:20px;background:#fff;color:#b32659}.tiny{font-size:12px;opacity:.55;margin-top:20px}
+@keyframes pulse{50%{transform:scale(1.12)}}@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .45s ease}
+</style>
+</head>
+<body>
+<main class="card" id="app">
+  <div id="screen1">
+    <div class="heart">❤️</div>
+    <div class="eyebrow">A very important question</div>
+    <div class="title">Roshni...</div>
+    <p class="sub">I've been meaning to ask you something.<br>And I decided a normal text message wasn't good enough.</p>
+    <div class="question">Would you go on a date with me?</div>
+    <div class="buttons">
+      <button class="btn yes" onclick="start()">YES ❤️</button>
+      <button class="btn no" id="no">NO 🙃</button>
+    </div>
+    <div class="tiny">P.S. Try clicking “No” 😌</div>
+  </div>
+
+  <div id="screen2" class="hidden"></div>
+</main>
+<script>
+const no=document.getElementById('no');
+function moveNo(){
+  const box=document.querySelector('.buttons').getBoundingClientRect();
+  const maxX=box.width-no.offsetWidth-4, maxY=box.height-no.offsetHeight-4;
+  no.style.left=Math.max(0,Math.random()*maxX)+'px';
+  no.style.top=Math.max(0,Math.random()*maxY)+'px';
+}
+no.addEventListener('mouseenter',moveNo);
+no.addEventListener('touchstart',e=>{e.preventDefault();moveNo()},{passive:false});
+
+const answers={};
+const qs=[
+ ['Perfect. First question… 🍝','What kind of date sounds best?',['Dinner','Movie','Café date','Surprise me']]],
+ ['Okay, I like that. 😌','When should we make it happen?',['Friday','Saturday','Sunday','You choose']]],
+ ['One last thing… ✨','What should the vibe be?',['Cute & casual','Dress up','Adventure','Whatever you plan']]]
+];
+let i=0;
+function start(){i=0;showQ();}
+function showQ(){
+ document.getElementById('screen1').classList.add('hidden');
+ const s=document.getElementById('screen2');s.classList.remove('hidden');s.className='pop';
+ const [lead,q,opts]=qs[i];
+ s.innerHTML=`<div class="heart">💌</div><p class="sub">${lead}</p><div class="question">${q}</div><div class="choices">${opts.map((x,n)=>`<button class="choice" onclick="pick(${n},this)">${x}</button>`).join('')}</div><button class="btn next" id="next" disabled onclick="next()">Continue →</button><div class="tiny">Your answers are only used to prepare the date.</div>`;
+}
+function pick(n,el){answers[i]=qs[i][2][n];document.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');document.getElementById('next').disabled=false;}
+function next(){if(i<qs.length-1){i++;showQ()}else finish();}
+function finish(){
+ const s=document.getElementById('screen2');s.innerHTML=`<div class="heart">🥰</div><div class="eyebrow">Officially confirmed</div><div class="title">It's a date, Roshni! ❤️</div><p class="sub">You said yes — and now I have some clues about your perfect date.</p><div style="text-align:left;background:rgba(255,255,255,.08);padding:18px;border-radius:18px;line-height:1.8"><b>Date:</b> ${answers[1]||''}<br><b>Plan:</b> ${answers[0]||''}<br><b>Vibe:</b> ${answers[2]||''}</div><p class="sub">Now go check your messages… 😉</p>`;
+ // This page is static. To email results, connect the form endpoint described below.
+}
+</script>
+</body>
+</html>
